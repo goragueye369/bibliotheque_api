@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collection de Livres - Bibliothèque Numérique</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --dark-color: #1a1a2e;
+            --light-color: #f8f9fa;
+            --success-color: #06d6a0;
+            --warning-color: #ffd166;
+            --danger-color: #ef476f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8fafc;
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 1.8rem;
+            color: var(--primary-color) !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Header */
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 4rem 0 3rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+        }
+        
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+        }
+        
+        /* Filters Section */
+        .filters-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+        
+        .filter-group {
+            margin-bottom: 1rem;
+        }
+        
+        .filter-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .filter-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        
+        /* Book Cards */
+        .book-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .book-cover {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .book-cover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(0,0,0,0.1), transparent);
+        }
+        
+        .book-cover i {
+            font-size: 4rem;
+            opacity: 0.9;
+        }
+        
+        .book-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .book-content {
+            padding: 1.5rem;
+        }
+        
+        .book-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .book-author {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .book-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .book-year {
+            color: #64748b;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .book-isbn {
+            color: #64748b;
+            font-size: 0.8rem;
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 0.25rem 0.5rem;
+            border-radius: 5px;
+        }
+        
+        .book-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .availability-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .available {
+            background: rgba(6, 214, 160, 0.1);
+            color: var(--success-color);
+        }
+        
+        .unavailable {
+            background: rgba(239, 71, 111, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .view-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .view-btn:hover {
+            background: var(--secondary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            background: #f1f5f9;
+            padding: 0.25rem;
+            border-radius: 10px;
+            margin-left: auto;
+            width: fit-content;
+        }
+        
+        .view-btn-toggle {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .view-btn-toggle.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Table View */
+        .table-container {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .dataTables_wrapper {
+            padding: 1rem;
+        }
+        
+        table.dataTable {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        table.dataTable thead th {
+            background: #f8fafc;
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        table.dataTable tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .empty-icon {
+            font-size: 4rem;
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Pagination */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .page-link {
+            border: none;
+            color: var(--primary-color);
+            margin: 0 0.25rem;
+            border-radius: 8px !important;
+            padding: 0.5rem 1rem;
+        }
+        
+        .page-link:hover {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .page-item.active .page-link {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #64748b;
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .book-card {
+                margin-bottom: 1.5rem;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .view-toggle {
+                margin: 1rem 0 0;
+                width: 100%;
+            }
+            
+            .view-btn-toggle {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+        
+        /* Animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-book-open"></i> Bibliothèque Numérique
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-home"></i> Accueil
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/livres">
+                            <i class="fas fa-book"></i> Livres
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/auteurs">
+                            <i class="fas fa-user-pen"></i> Auteurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/stats">
+                            <i class="fas fa-chart-bar"></i> Statistiques
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="page-title">Notre Collection de Livres</h1>
+                    <p class="page-subtitle">
+                        Explorez notre vaste collection de livres triés sur le volet. 
+                        Trouvez votre prochaine lecture parmi des milliers d'œuvres.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="/" class="btn btn-light btn-lg">
+                        <i class="fas fa-arrow-left"></i> Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Stats Bar -->
+        <div class="stats-bar fade-in">
+            <div>
+                <span class="stat-item">
+                    <i class="fas fa-book"></i>
+                    <span>Total: <strong class="stat-value" th:text="${total}">0</strong> livres</span>
+                </span>
+                <span class="stat-item ms-3">
+                    <i class="fas fa-check-circle"></i>
+                    <span th:if="${livres}">
+                        <strong class="stat-value" th:text="${livres.?[disponible == true].size()}">0</strong> disponibles
+                    </span>
+                </span>
+            </div>
+            
+            <!-- View Toggle -->
+            <div class="view-toggle">
+                <button class="view-btn-toggle active" data-view="grid">
+                    <i class="fas fa-th-large"></i> Grille
+                </button>
+                <button class="view-btn-toggle" data-view="table">
+                    <i class="fas fa-list"></i> Tableau
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section fade-in">
+            <div class="row">
+                <div class="col-lg-4 mb-3">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <form th:action="@{/livres}" method="get">
+                            <input type="text" 
+                                   name="search" 
+                                   class="search-input" 
+                                   th:value="${searchTerm}"
+                                   placeholder="Rechercher un livre par titre...">
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-3 mb-3">
+                    <div class="filter-group">
+                        <label class="filter-label">Genre</label>
+                        <select class="filter-select" id="genreFilter">
+                            <option value="">Tous les genres</option>
+                            <option th:each="genre : ${genres}" 
+                                    th:text="${genre}" 
+                                    th:value="${genre}"
+                                    th:selected="${selectedGenre == genre}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-lg-3 mb-3">
+                    <div class="filter-group">
+                        <label class="filter-label">Disponibilité</label>
+                        <select class="filter-select" id="availabilityFilter">
+                            <option value="">Tous</option>
+                            <option value="available">Disponibles</option>
+                            <option value="unavailable">Indisponibles</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-lg-2 mb-3 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" onclick="resetFilters()">
+                        <i class="fas fa-redo"></i> Réinitialiser
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>Chargement des livres...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${livres.empty}" class="empty-state fade-in">
+            <div class="empty-icon">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <h3>Aucun livre trouvé</h3>
+            <p class="text-muted mb-4">
+                <span th:if="${searchTerm}">
+                    Aucun résultat pour "<strong th:text="${searchTerm}"></strong>"
+                </span>
+                <span th:unless="${searchTerm}">
+                    Aucun livre dans la bibliothèque pour le moment.
+                </span>
+            </p>
+            <a href="/livres" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Réinitialiser la recherche
+            </a>
+        </div>
+
+        <!-- Grid View -->
+        <div id="gridView" th:unless="${livres.empty}">
+            <div class="row">
+                <div th:each="livre : ${livres}" class="col-xl-3 col-lg-4 col-md-6 mb-4 fade-in">
+                    <div class="book-card">
+                        <div class="book-cover">
+                            <i class="fas fa-book-open"></i>
+                            <span class="book-badge" th:text="${livre.genre}"></span>
+                        </div>
+                        <div class="book-content">
+                            <h3 class="book-title" th:text="${livre.titre}"></h3>
+                            <div class="book-author">
+                                <i class="fas fa-user-pen"></i>
+                                <span th:text="${livre.auteur.nom + ' ' + livre.auteur.prenom}"></span>
+                            </div>
+                            <div class="book-meta">
+                                <span class="book-year">
+                                    <i class="fas fa-calendar"></i>
+                                    <span th:text="${livre.anneePublication}"></span>
+                                </span>
+                                <span class="book-isbn" th:text="${livre.isbn}"></span>
+                            </div>
+                            <div class="book-actions">
+                                <span th:class="${livre.disponible} ? 'availability-badge available' : 'availability-badge unavailable'">
+                                    <i th:class="${livre.disponible} ? 'fas fa-check' : 'fas fa-times'"></i>
+                                    <span th:text="${livre.disponible} ? 'Disponible' : 'Indisponible'"></span>
+                                </span>
+                                <a th:href="@{/livres/{id}(id=${livre.id})}" class="view-btn">
+                                    <i class="fas fa-eye"></i> Détails
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table View -->
+        <div class="table-container" id="tableView" th:unless="${livres.empty}">
+            <table id="booksTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Titre</th>
+                        <th>Auteur</th>
+                        <th>Genre</th>
+                        <th>Année</th>
+                        <th>ISBN</th>
+                        <th>Disponibilité</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="livre : ${livres}">
+                        <td th:text="${livre.id}"></td>
+                        <td>
+                            <strong th:text="${livre.titre}"></strong>
+                        </td>
+                        <td th:text="${livre.auteur.nom + ' ' + livre.auteur.prenom}"></td>
+                        <td>
+                            <span class="badge bg-primary" th:text="${livre.genre}"></span>
+                        </td>
+                        <td th:text="${livre.anneePublication}"></td>
+                        <td>
+                            <code th:text="${livre.isbn}"></code>
+                        </td>
+                        <td>
+                            <span th:if="${livre.disponible}" class="badge bg-success">Disponible</span>
+                            <span th:unless="${livre.disponible}" class="badge bg-danger">Indisponible</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/livres/{id}(id=${livre.id})}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-5 pt-5 border-top">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-book-open text-primary"></i> Bibliothèque Numérique</h5>
+                    <p class="text-muted">Votre bibliothèque en ligne moderne et intuitive.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="/api/livres" target="_blank" class="btn btn-outline-primary">
+                        <i class="fas fa-code"></i> Accéder à l'API
+                    </a>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12 text-center">
+                    <p class="text-muted">© 2024 Bibliothèque Numérique. Tous droits réservés.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- jQuery & DataTables -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize DataTable for table view
+            $('#booksTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/fr-FR.json'
+                },
+                pageLength: 10,
+                responsive: true
+            });
+            
+            // View toggle functionality
+            const viewToggles = document.querySelectorAll('.view-btn-toggle');
+            const gridView = document.getElementById('gridView');
+            const tableView = document.getElementById('tableView');
+            
+            viewToggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    // Update active state
+                    viewToggles.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show/hide views
+                    const view = this.dataset.view;
+                    if (view === 'grid') {
+                        gridView.style.display = 'block';
+                        tableView.style.display = 'none';
+                    } else {
+                        gridView.style.display = 'none';
+                        tableView.style.display = 'block';
+                        $('#booksTable').DataTable().columns.adjust().responsive.recalc();
+                    }
+                });
+            });
+            
+            // Filter functionality
+            const genreFilter = document.getElementById('genreFilter');
+            const availabilityFilter = document.getElementById('availabilityFilter');
+            
+            function applyFilters() {
+                const genre = genreFilter.value;
+                const availability = availabilityFilter.value;
+                let url = '/livres';
+                const params = [];
+                
+                if (genre) {
+                    params.push(`genre=${encodeURIComponent(genre)}`);
+                }
+                
+                if (params.length > 0) {
+                    url += '?' + params.join('&');
+                }
+                
+                window.location.href = url;
+            }
+            
+            genreFilter.addEventListener('change', applyFilters);
+            availabilityFilter.addEventListener('change', applyFilters);
+            
+            // Search on enter
+            const searchInput = document.querySelector('.search-input');
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    this.form.submit();
+                }
+            });
+        });
+        
+        function resetFilters() {
+            window.location.href = '/livres';
+        }
+        
+        // Loading simulation (remove in production)
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.querySelectorAll('.fade-in').forEach(el => {
+                    el.style.animationDelay = Math.random() * 0.5 + 's';
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${auteur.nom + ' ' + auteur.prenom} + ' - Auteur'"></title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: #f8fafc;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .main-content {
+            flex: 1;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+        }
+        
+        /* Author Header */
+        .author-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .author-avatar-large {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .author-name {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .author-nationality {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+        }
+        
+        .author-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        /* Info Cards */
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        /* Books List */
+        .book-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid var(--primary);
+            transition: all 0.2s ease;
+        }
+        
+        .book-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .book-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.3rem;
+        }
+        
+        .book-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .book-status {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+        }
+        
+        .status-available {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .status-unavailable {
+            background: #f8d7da;
+            color: #842029;
+        }
+        
+        /* Action Buttons */
+        .action-btn {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.6rem;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary-custom {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary-custom:hover {
+            background: var(--secondary);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline-custom {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-outline-custom:hover {
+            background: rgba(67, 97, 238, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        /* Quick Links */
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.7rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        
+        .quick-link:hover {
+            background: #e9ecef;
+            color: var(--primary);
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 1.5rem 0;
+            margin-top: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .author-header {
+                padding: 2rem 0;
+            }
+            
+            .author-avatar-large {
+                width: 80px;
+                height: 80px;
+                font-size: 2rem;
+            }
+            
+            .author-name {
+                font-size: 1.6rem;
+            }
+            
+            .author-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .info-card {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="/">
+                <i class="fas fa-book-open me-2"></i>Bibliothèque
+            </a>
+            <div class="d-flex gap-3">
+                <a href="/" class="text-decoration-none text-dark">
+                    <i class="fas fa-home me-1"></i> Accueil
+                </a>
+                <a href="/livres" class="text-decoration-none text-dark">
+                    <i class="fas fa-books me-1"></i> Livres
+                </a>
+                <a href="/auteurs" class="text-decoration-none text-primary fw-bold">
+                    <i class="fas fa-users me-1"></i> Auteurs
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Author Header -->
+    <div class="author-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center mb-4 mb-md-0">
+                    <div class="author-avatar-large">
+                        <i class="fas fa-user-pen"></i>
+                    </div>
+                </div>
+                <div class="col-md-9 text-center text-md-start">
+                    <h1 class="author-name" th:text="${auteur.nom + ' ' + auteur.prenom}"></h1>
+                    <p class="author-nationality">
+                        <i class="fas fa-globe me-2"></i>
+                        <span th:text="${auteur.nationalite}"></span>
+                    </p>
+                    
+                    <div class="author-stats">
+                        <div class="stat-item">
+                            <div class="stat-number" th:text="${stats != null ? stats.totalLivres : '0'}"></div>
+                            <div class="stat-label">Livres</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" th:text="${stats != null ? stats.livresDisponibles : '0'}"></div>
+                            <div class="stat-label">Disponibles</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" th:text="${stats != null ? stats.id : auteur.id}"></div>
+                            <div class="stat-label">ID Auteur</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Left Column: Books & Info -->
+                <div class="col-lg-8">
+                    <!-- Books List -->
+                    <div class="info-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="card-title mb-0">
+                                <i class="fas fa-books me-2"></i>Livres de l'auteur
+                            </h4>
+                            <span class="badge bg-primary" th:text="${stats != null ? stats.totalLivres : '0'} + ' livre(s)'"></span>
+                        </div>
+                        
+                        <div th:if="${auteur.livres != null && !auteur.livres.isEmpty()}">
+                            <div th:each="livre : ${auteur.livres}" class="book-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="book-title" th:text="${livre.titre}"></h6>
+                                        <div class="book-meta">
+                                            <span th:text="${livre.anneePublication}"></span>
+                                            <span class="badge" 
+                                                  th:text="${livre.genre}"
+                                                  th:class="${livre.genre == 'Roman' ? 'bg-primary' : 
+                                                            livre.genre == 'Fantasy' ? 'bg-success' : 
+                                                            livre.genre == 'Conte' ? 'bg-warning text-dark' : 'bg-secondary'}">
+                                            </span>
+                                            <span th:class="${livre.disponible} ? 'book-status status-available' : 'book-status status-unavailable'">
+                                                <i th:class="${livre.disponible} ? 'fas fa-check' : 'fas fa-times'"></i>
+                                                <span th:text="${livre.disponible} ? 'Disponible' : 'Indisponible'"></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <a th:href="@{/livres/{id}(id=${livre.id})}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> Voir
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${auteur.livres == null || auteur.livres.isEmpty()}" class="text-center py-4">
+                            <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">Aucun livre trouvé pour cet auteur</p>
+                        </div>
+                    </div>
+
+                    <!-- Author Details -->
+                    <div class="info-card">
+                        <h4 class="card-title">
+                            <i class="fas fa-info-circle me-2"></i>Informations
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <p class="mb-1 text-muted">Nom complet</p>
+                                <p class="fw-bold" th:text="${auteur.nom + ' ' + auteur.prenom}"></p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <p class="mb-1 text-muted">Nationalité</p>
+                                <p class="fw-bold" th:text="${auteur.nationalite}"></p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <p class="mb-1 text-muted">Nombre de livres</p>
+                                <p class="fw-bold" th:text="${auteur.livres != null ? auteur.livres.size() : '0'}"></p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <p class="mb-1 text-muted">ID Auteur</p>
+                                <p class="fw-bold">
+                                    <code th:text="${auteur.id}"></code>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Actions -->
+                <div class="col-lg-4">
+                    <!-- Actions -->
+                    <div class="info-card">
+                        <h4 class="card-title">
+                            <i class="fas fa-bolt me-2"></i>Actions
+                        </h4>
+                        <a th:href="@{'/api/auteurs/' + ${auteur.id}}" 
+                           target="_blank"
+                           class="action-btn btn-primary-custom">
+                            <i class="fas fa-code"></i>
+                            Voir en JSON
+                        </a>
+                        <button class="action-btn btn-outline-custom" onclick="editAuthor()">
+                            <i class="fas fa-edit"></i>
+                            Modifier
+                        </button>
+                        <button class="action-btn btn-outline-custom" onclick="shareAuthor()">
+                            <i class="fas fa-share-alt"></i>
+                            Partager
+                        </button>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="info-card">
+                        <h4 class="card-title">
+                            <i class="fas fa-chart-bar me-2"></i>Statistiques
+                        </h4>
+                        <div class="mb-3">
+                            <p class="mb-1 text-muted">Livres disponibles</p>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-success" 
+                                     th:style="'width: ' + ${stats != null ? stats.disponiblePercent : '0'} + '%;'">
+                                </div>
+                            </div>
+                            <small class="text-muted" th:text="${stats != null ? stats.livresDisponibles : '0'} + ' sur ' + ${stats != null ? stats.totalLivres : '0'}"></small>
+                        </div>
+                        <div class="mb-3">
+                            <p class="mb-1 text-muted">Genres principaux</p>
+                            <div>
+                                <span th:each="genre : ${stats != null ? stats.genres : []}" 
+                                      class="badge bg-secondary me-1 mb-1" 
+                                      th:text="${genre}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Links -->
+                    <div class="info-card">
+                        <h4 class="card-title">
+                            <i class="fas fa-link me-2"></i>Navigation
+                        </h4>
+                        <a href="/auteurs" class="quick-link">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Tous les auteurs</span>
+                        </a>
+                        <a href="/livres" class="quick-link">
+                            <i class="fas fa-book"></i>
+                            <span>Tous les livres</span>
+                        </a>
+                        <a href="/" class="quick-link">
+                            <i class="fas fa-home"></i>
+                            <span>Page d'accueil</span>
+                        </a>
+                        <a href="/api/auteurs" target="_blank" class="quick-link">
+                            <i class="fas fa-database"></i>
+                            <span>API Auteurs</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h6 class="mb-0">
+                        <i class="fas fa-book-open me-2"></i>Bibliothèque Numérique
+                    </h6>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a th:href="@{'/api/auteurs/' + ${auteur.id}}" 
+                       target="_blank" 
+                       class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-code me-1"></i> API Auteur
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Edit Author
+        function editAuthor() {
+            alert('Fonctionnalité de modification à venir');
+        }
+        
+        // Share Author
+        function shareAuthor() {
+            const authorName = document.querySelector('.author-name').textContent;
+            const currentUrl = window.location.href;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: authorName,
+                    text: `Découvrez les livres de ${authorName}`,
+                    url: currentUrl
+                });
+            } else {
+                navigator.clipboard.writeText(currentUrl).then(() => {
+                    showAlert('Lien copié dans le presse-papier', 'success');
+                });
+            }
+        }
+        
+        // Show alert
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 70px; right: 20px; z-index: 9999; max-width: 300px; padding: 0.75rem 1rem;';
+            alertDiv.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1 small">${message}</div>
+                    <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 3000);
+        }
+        
+        // Load books for this author
+        fetch(`/api/auteurs/${document.querySelector('[th\\:text*="auteur.id"]').textContent}/livres`)
+            .then(response => response.json())
+            .then(books => {
+                console.log('Books loaded:', books);
+                // Vous pouvez mettre à jour l'interface ici si nécessaire
+            })
+            .catch(error => console.error('Error loading books:', error));
+    </script>
+</body>
+</html>
