@@ -1,7 +1,6 @@
 package com.bibliotheque.model;
 
-import jakarta.persistence.*;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import javax.persistence.*;
 import java.util.List;
 
 @Entity
@@ -21,7 +20,6 @@ public class Auteur {
     private String nationalite;
     
     @OneToMany(mappedBy = "auteur")
-    @JsonIgnore
     private List<Livre> livres;
     
     // Constructeurs

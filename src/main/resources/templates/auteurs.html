@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Auteurs - Bibliothèque</title>
+    <title>Auteurs - Bibliothèque Numérique</title>
     
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -11,373 +11,818 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- Google Fonts - Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
     <style>
         :root {
-            --primary: #4361ee;
-            --secondary: #3a0ca3;
-            --light: #f8f9fa;
-            --dark: #212529;
+            --primary-color: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary-color: #7c3aed;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --gray-color: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
         
         body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background-color: #f8fafc;
-            color: #333;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
         }
         
-        /* Navigation */
-        .navbar {
-            background: white;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            padding: 1rem 0;
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            line-height: 1.2;
         }
         
-        /* Page Header */
-        .page-header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        /* Professional Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 320px;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--dark-color) 0%, #111827 100%);
+            box-shadow: var(--shadow-xl);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1050;
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            z-index: 1051;
+            background: var(--primary-color);
             color: white;
-            padding: 2.5rem 0;
+            border: none;
+            border-radius: 12px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .sidebar-toggle.active {
+            left: 340px;
+            background: var(--danger-color);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .sidebar-logo {
+            color: white;
+            font-family: 'Merriweather', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-logo i {
+            color: var(--accent-color);
+            font-size: 1.8rem;
+        }
+
+        .sidebar-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+
+        .sidebar-menu {
+            padding: 1.5rem 0;
+        }
+
+        .sidebar-section {
             margin-bottom: 2rem;
         }
-        
-        /* Author Card */
-        .author-card {
-            background: white;
-            border-radius: 12px;
+
+        .sidebar-section-title {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-item {
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            font-weight: 400;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--accent-color);
+            padding-left: 2rem;
+        }
+
+        .sidebar-link.active {
+            background: rgba(37, 99, 235, 0.2);
+            color: white;
+            border-left-color: var(--primary-color);
+        }
+
+        .sidebar-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-footer {
             padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-            border: 1px solid #e9ecef;
-            transition: all 0.3s ease;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .sidebar-footer-text {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.875rem;
+        }
+
+        /* Overlay */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
             height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1040;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 0;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            color: white;
+            padding: 4rem 0 3rem;
+            position: relative;
+            overflow: hidden;
         }
         
-        .author-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-            border-color: var(--primary);
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+        
+        .page-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .page-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        
+        .page-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 600px;
+        }
+        
+        /* Professional Cards */
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            background: white;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .author-card {
+            height: 100%;
+            text-align: center;
         }
         
         .author-avatar {
-            width: 70px;
-            height: 70px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
+            margin: 2rem auto 1.5rem;
             color: white;
-            font-size: 1.8rem;
-            margin: 0 auto 1rem;
+            font-size: 3rem;
+        }
+        
+        .author-info {
+            padding: 0 2rem 2rem;
         }
         
         .author-name {
-            font-size: 1.1rem;
-            font-weight: 600;
+            font-size: 1.5rem;
+            font-weight: 700;
             margin-bottom: 0.5rem;
-            color: var(--dark);
+            color: var(--dark-color);
         }
         
         .author-nationality {
-            font-size: 0.85rem;
-            color: #6c757d;
-            margin-bottom: 0.8rem;
-        }
-        
-        .author-books {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.8rem;
-            color: #6c757d;
+            color: var(--gray-color);
+            font-size: 0.875rem;
             margin-bottom: 1rem;
         }
         
-        /* Stats Cards */
-        .stats-card {
-            background: white;
-            border-radius: 12px;
-            padding: 1.5rem;
+        .author-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
             margin-bottom: 1.5rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-            border: 1px solid #e9ecef;
+        }
+        
+        .author-stat {
             text-align: center;
         }
         
-        .stat-number {
-            font-size: 2rem;
+        .author-stat-number {
+            font-size: 1.5rem;
             font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+            display: block;
         }
         
-        .stat-label {
-            font-size: 0.85rem;
-            color: #6c757d;
+        .author-stat-label {
+            font-size: 0.75rem;
+            color: var(--gray-color);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
         
-        /* Search Box */
-        .search-container {
-            max-width: 500px;
-            margin: 0 auto 2rem;
+        /* Search Section */
+        .search-section {
+            padding: 3rem 0;
+            background: white;
         }
         
         .search-box {
-            border-radius: 25px;
-            padding: 0.75rem 1.5rem;
-            border: 2px solid #dee2e6;
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 1rem 3rem 1rem 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            font-size: 1rem;
             transition: all 0.3s ease;
         }
         
-        .search-box:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
         
-        /* Buttons */
-        .btn-custom {
-            padding: 0.6rem 1.2rem;
-            border-radius: 8px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-custom-primary {
-            background: var(--primary);
+        .search-button {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary-color);
             color: white;
             border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
         }
         
-        .btn-custom-primary:hover {
-            background: var(--secondary);
-            color: white;
-            transform: translateY(-2px);
+        .search-button:hover {
+            background: var(--primary-dark);
         }
         
-        /* Footer */
-        .footer {
-            background: var(--dark);
-            color: white;
-            padding: 2rem 0;
-            margin-top: 3rem;
-        }
-        
+        /* Responsive */
         @media (max-width: 768px) {
-            .page-header {
-                padding: 2rem 0;
+            .sidebar {
+                width: 280px;
+                left: -280px;
             }
             
-            .author-card {
-                padding: 1.2rem;
+            .sidebar.active {
+                left: 0;
             }
             
-            .author-avatar {
-                width: 60px;
-                height: 60px;
-                font-size: 1.5rem;
+            .sidebar-toggle.active {
+                left: 24px;
+            }
+            
+            .page-title {
+                font-size: 2rem;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg">
-        <div class="container">
-            <a class="navbar-brand fw-bold text-primary" href="/">
-                <i class="fas fa-book-open me-2"></i>Bibliothèque
-            </a>
-            <div class="d-flex gap-3">
-                <a href="/" class="text-decoration-none text-dark">
-                    <i class="fas fa-home me-1"></i> Accueil
-                </a>
-                <a href="/livres" class="text-decoration-none text-dark">
-                    <i class="fas fa-books me-1"></i> Livres
-                </a>
-                <a href="/auteurs" class="text-decoration-none text-primary fw-bold">
-                    <i class="fas fa-users me-1"></i> Auteurs
-                </a>
-                <a href="/stats" class="text-decoration-none text-dark">
-                    <i class="fas fa-chart-bar me-1"></i> Stats
-                </a>
-            </div>
-        </div>
-    </nav>
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
 
-    <!-- Page Header -->
-    <div class="page-header">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h1 class="mb-3">
-                        <i class="fas fa-users me-3"></i>Nos Auteurs
-                    </h1>
-                    <p class="lead mb-0 opacity-90">
-                        Découvrez tous les auteurs de notre bibliothèque
-                    </p>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="sidebar-logo">
+                <i class="fas fa-book-open"></i>
+                Bibliothèque
+            </a>
+            <div class="sidebar-subtitle">Découvrez l'univers des livres</div>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Navigation</div>
+                <div class="sidebar-item">
+                    <a href="/" class="sidebar-link">
+                        <i class="fas fa-home"></i>
+                        <span>Accueil</span>
+                    </a>
                 </div>
-                <div class="col-md-4 text-md-end">
-                    <a href="/api/auteurs" target="_blank" class="btn btn-outline-light btn-custom">
-                        <i class="fas fa-code me-2"></i> API Auteurs
+                <div class="sidebar-item">
+                    <a href="/livres" class="sidebar-link">
+                        <i class="fas fa-book"></i>
+                        <span>Livres</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/auteurs" class="sidebar-link active">
+                        <i class="fas fa-user-pen"></i>
+                        <span>Auteurs</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/stats" class="sidebar-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Statistiques</span>
                     </a>
                 </div>
             </div>
+            
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Collections</div>
+                <div class="sidebar-item">
+                    <a href="/livres?genre=ROMAN" class="sidebar-link">
+                        <i class="fas fa-feather"></i>
+                        <span>Romans</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/livres?genre=SCIENCE_FICTION" class="sidebar-link">
+                        <i class="fas fa-rocket"></i>
+                        <span>Science-Fiction</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/livres?genre=FANTASY" class="sidebar-link">
+                        <i class="fas fa-dragon"></i>
+                        <span>Fantasy</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/livres?genre=POLICIER" class="sidebar-link">
+                        <i class="fas fa-search"></i>
+                        <span>Policier</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Ressources</div>
+                <div class="sidebar-item">
+                    <a href="/api/livres" target="_blank" class="sidebar-link">
+                        <i class="fas fa-code"></i>
+                        <span>API Livres</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/api/auteurs" target="_blank" class="sidebar-link">
+                        <i class="fas fa-code"></i>
+                        <span>API Auteurs</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/h2-console" target="_blank" class="sidebar-link">
+                        <i class="fas fa-database"></i>
+                        <span>Base de données</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <p class="sidebar-footer-text">
+                © 2024 Bibliothèque Numérique<br>
+                Développé avec Spring Boot
+            </p>
         </div>
-    </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- Main Content -->
-    <main>
-        <div class="container">
-            <!-- Search Box -->
-            <div class="search-container">
-                <div class="input-group">
-                    <input type="text" 
-                           class="form-control search-box" 
-                           placeholder="Rechercher un auteur..."
-                           id="searchInput">
-                    <button class="btn btn-primary" 
-                            style="border-radius: 0 25px 25px 0; padding: 0 1.5rem;"
-                            onclick="searchAuthors()">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Stats -->
-            <div class="row mb-4">
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stat-number" th:text="${auteurs != null ? auteurs.size() : '0'}"></div>
-                        <div class="stat-label">Auteurs</div>
+    <main class="main-content">
+        <!-- Page Header -->
+        <section class="page-header">
+            <div class="container page-content">
+                <div class="row align-items-center">
+                    <div class="col-lg-8" data-aos="fade-right">
+                        <h1 class="page-title">Annuaire des Auteurs</h1>
+                        <p class="page-subtitle">
+                            Découvrez les auteurs qui ont marqué la littérature. Explorez leurs biographies, 
+                            leurs œuvres et plongez dans l'univers de créateurs exceptionnels.
+                        </p>
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stat-number" th:text="${stats != null ? stats.french : '0'}"></div>
-                        <div class="stat-label">Français</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stat-number" th:text="${stats != null ? stats.other : '0'}"></div>
-                        <div class="stat-label">Autres</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stat-number" th:text="${stats != null ? stats.totalLivres : '0'}"></div>
-                        <div class="stat-label">Livres au total</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Authors Grid -->
-            <div th:if="${auteurs != null && !auteurs.isEmpty()}">
-                <div class="row">
-                    <div th:each="auteur : ${auteurs}" class="col-lg-3 col-md-4 col-sm-6">
-                        <div class="author-card">
-                            <div class="text-center">
-                                <div class="author-avatar">
-                                    <i class="fas fa-user-pen"></i>
-                                </div>
-                                <h5 class="author-name" th:text="${auteur.nom + ' ' + auteur.prenom}"></h5>
-                                <p class="author-nationality">
-                                    <i class="fas fa-globe me-1"></i>
-                                    <span th:text="${auteur.nationalite}"></span>
-                                </p>
-                                <div class="author-books">
-                                    <i class="fas fa-book"></i>
-                                    <span th:text="${auteur.livres != null ? auteur.livres.size() : '0'} + ' livre(s)'"></span>
-                                </div>
-                            </div>
-                            <div class="d-grid">
-                                <a th:href="@{/auteurs/{id}(id=${auteur.id})}" 
-                                   class="btn btn-custom btn-custom-primary">
-                                    <i class="fas fa-eye me-2"></i> Voir détails
-                                </a>
-                            </div>
+                    <div class="col-lg-4" data-aos="fade-left">
+                        <div class="text-center">
+                            <img src="https://cdn-icons-png.flaticon.com/512/4195/4195489.png" 
+                                 alt="Auteurs Illustration" 
+                                 class="img-fluid"
+                                 style="max-height: 200px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));">
                         </div>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- Empty State -->
-            <div th:if="${auteurs == null || auteurs.isEmpty()}" class="text-center py-5">
-                <div class="mb-4">
-                    <i class="fas fa-users fa-4x text-muted"></i>
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="search-box flex-grow-1 me-3">
+                        <input type="text" 
+                               class="search-input" 
+                               id="authorSearch" 
+                               placeholder="Rechercher un auteur...">
+                        <button class="search-button" onclick="searchAuthors()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <a href="/auteurs/add" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i> Ajouter un auteur
+                    </a>
                 </div>
-                <h3 class="mb-3">Aucun auteur trouvé</h3>
-                <p class="text-muted mb-4">
-                    La liste des auteurs est actuellement vide.
-                </p>
-                <a href="/" class="btn btn-primary btn-custom">
-                    <i class="fas fa-home me-2"></i> Retour à l'accueil
-                </a>
             </div>
-        </div>
-    </main>
+        </section>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <h5 class="mb-3">
-                        <i class="fas fa-book-open me-2"></i>Bibliothèque Numérique
-                    </h5>
-                    <p class="text-light opacity-75 mb-0">
-                        Découvrez notre collection d'auteurs et leurs œuvres.
-                    </p>
-                </div>
-                <div class="col-md-6 text-md-end">
-                    <div class="d-flex flex-column flex-md-row gap-2 justify-content-md-end">
-                        <a href="/api/auteurs" target="_blank" class="btn btn-outline-light btn-sm">
-                            <i class="fas fa-code me-1"></i> API Auteurs
-                        </a>
-                        <a href="/" class="btn btn-outline-light btn-sm">
-                            <i class="fas fa-home me-1"></i> Accueil
-                        </a>
+        <!-- Authors Grid -->
+        <section class="py-5">
+            <div class="container">
+                <div class="row g-4" id="authorsGrid">
+                    <!-- Auteurs depuis la base de données -->
+                    <div th:if="${#lists.isEmpty(auteurs)}" class="col-12 text-center">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Aucun auteur trouvé. <a href="/auteurs/add" class="alert-link">Ajoutez votre premier auteur</a> !
+                        </div>
+                    </div>
+                    
+                    <div th:each="auteur : ${auteurs}" class="col-md-6 col-lg-4" data-aos="fade-up">
+                        <div class="card author-card">
+                            <div class="author-avatar">
+                                <i class="fas fa-user-pen"></i>
+                            </div>
+                            <div class="author-info">
+                                <h5 class="author-name" th:text="${auteur.prenom + ' ' + auteur.nom}">Nom de l'auteur</h5>
+                                <p class="author-nationality" th:text="${auteur.nationalite != null ? auteur.nationalite : 'Nationalité inconnue'}">Nationalité</p>
+                                <div class="author-stats">
+                                    <div class="author-stat">
+                                        <span class="author-stat-number">1</span>
+                                        <span class="author-stat-label">Livres</span>
+                                    </div>
+                                    <div class="author-stat">
+                                        <span class="author-stat-number">4.5</span>
+                                        <span class="author-stat-label">Note</span>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <a th:href="@{/auteurs/{id}(id=${auteur.id})}" class="btn btn-primary btn-sm me-2">
+                                        <i class="fas fa-eye me-1"></i> Voir
+                                    </a>
+                                    <a th:href="@{/auteurs/{id}/edit(id=${auteur.id})}" class="btn btn-outline-secondary btn-sm me-2">
+                                        <i class="fas fa-edit me-1"></i> Modifier
+                                    </a>
+                                    <button th:onclick="'deleteAuthor(' + ${auteur.id} + ')'" class="btn btn-outline-danger btn-sm">
+                                        <i class="fas fa-trash me-1"></i> Supprimer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                
+                <div class="text-center mt-5">
+                    <button class="btn btn-primary btn-lg" onclick="loadMoreAuthors()">
+                        <i class="fas fa-plus me-2"></i> Charger plus d'auteurs
+                    </button>
+                </div>
             </div>
-            <hr class="my-4 opacity-25">
-            <p class="text-center text-light opacity-75 mb-0">
-                &copy; 2024 Bibliothèque Numérique
-            </p>
-        </div>
-    </footer>
+        </section>
+    </main>
 
-    <!-- Bootstrap JS -->
+    
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     
     <script>
-        // Search function
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        // Sidebar functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            
+            function toggleSidebar() {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+                sidebarToggle.classList.toggle('active');
+                
+                const icon = sidebarToggle.querySelector('i');
+                if (sidebar.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            }
+            
+            sidebarToggle.addEventListener('click', toggleSidebar);
+            sidebarOverlay.addEventListener('click', toggleSidebar);
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+                    toggleSidebar();
+                }
+            });
+        });
+        
+        // Search functionality
         function searchAuthors() {
-            const searchTerm = document.getElementById('searchInput').value;
-            if (searchTerm.trim()) {
-                window.location.href = `/auteurs?search=${encodeURIComponent(searchTerm)}`;
+            const query = document.getElementById('authorSearch').value;
+            if (!query.trim()) return;
+            
+            console.log('Recherche d\'auteurs:', query);
+            // Implémenter la recherche réelle ici
+        }
+        
+        // Load more authors
+        function loadMoreAuthors() {
+            console.log('Charger plus d\'auteurs');
+            // Implémenter le chargement ici
+        }
+        
+        // Load authors from API
+        function loadAuthors() {
+            fetch('/api/auteurs')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayAuthors(data.data);
+                    } else {
+                        // Fallback vers données statiques
+                        displayAuthors(getStaticAuthors());
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading authors:', error);
+                    // Fallback vers données statiques
+                    displayAuthors(getStaticAuthors());
+                });
+        }
+        
+        function getStaticAuthors() {
+            return [
+                {
+                    id: 1,
+                    nom: "de Saint-Exupéry",
+                    prenom: "Antoine",
+                    nationalite: "Français",
+                    livresCount: 1
+                },
+                {
+                    id: 2,
+                    nom: "Orwell",
+                    prenom: "George",
+                    nationalite: "Britannique",
+                    livresCount: 1
+                },
+                {
+                    id: 3,
+                    nom: "Tolkien",
+                    prenom: "J.R.R.",
+                    nationalite: "Britannique",
+                    livresCount: 1
+                },
+                {
+                    id: 4,
+                    nom: "Rowling",
+                    prenom: "J.K.",
+                    nationalite: "Britannique",
+                    livresCount: 1
+                },
+                {
+                    id: 5,
+                    nom: "Christie",
+                    prenom: "Agatha",
+                    nationalite: "Britannique",
+                    livresCount: 1
+                }
+            ];
+        }
+        
+        function displayAuthors(authors) {
+            const authorsGrid = document.getElementById('authorsGrid');
+            
+            if (!authors || authors.length === 0) {
+                authorsGrid.innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Aucun auteur trouvé. <a href="/auteurs/add" class="alert-link">Ajoutez votre premier auteur</a> !
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const authorsHtml = authors.map(author => `
+                <div class="col-md-6 col-lg-4" data-aos="fade-up">
+                    <div class="card author-card">
+                        <div class="author-avatar">
+                            <i class="fas fa-user-pen"></i>
+                        </div>
+                        <div class="author-info">
+                            <h5 class="author-name">${author.nom} ${author.prenom}</h5>
+                            <p class="author-nationality">${author.nationalite || 'Nationalité inconnue'}</p>
+                            <div class="author-stats">
+                                <div class="author-stat">
+                                    <span class="author-stat-number">${author.livresCount || 0}</span>
+                                    <span class="author-stat-label">Livres</span>
+                                </div>
+                                <div class="author-stat">
+                                    <span class="author-stat-number">4.5</span>
+                                    <span class="author-stat-label">Note</span>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <a href="/auteurs/${author.id}" class="btn btn-primary btn-sm me-2">
+                                    <i class="fas fa-eye me-1"></i> Voir
+                                </a>
+                                <a href="/auteurs/${author.id}/edit" class="btn btn-outline-secondary btn-sm me-2">
+                                    <i class="fas fa-edit me-1"></i> Modifier
+                                </a>
+                                <button onclick="deleteAuthor(${author.id})" class="btn btn-outline-danger btn-sm">
+                                    <i class="fas fa-trash me-1"></i> Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            authorsGrid.innerHTML = authorsHtml;
+        }
+        
+        // View author works
+        function viewAuthorWorks(authorId) {
+            window.location.href = `/auteurs/${authorId}/livres`;
+        }
+        
+        // Delete author
+        function deleteAuthor(authorId) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet auteur ?')) {
+                fetch(`/api/auteurs/${authorId}`, { 
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Auteur supprimé avec succès!');
+                        loadAuthors(); // Recharger la liste
+                    } else {
+                        alert('Erreur lors de la suppression: ' + (data.message || 'Erreur inconnue'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error deleting author:', error);
+                    alert('Erreur lors de la suppression');
+                });
             }
         }
         
-        // Enter key to search
-        document.getElementById('searchInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                searchAuthors();
-            }
-        });
+        // Load more authors
+        function loadMoreAuthors() {
+            loadAuthors();
+        }
         
-        // Auto-focus search input
-        document.getElementById('searchInput').focus();
-        
-        // Load stats from API
-        fetch('/api/stats/auteurs')
-            .then(response => response.json())
-            .then(data => {
-                // Mettre à jour les statistiques si disponibles
-                console.log('Stats loaded:', data);
-            })
-            .catch(error => console.error('Error loading stats:', error));
+        // Load authors on page load - maintenant les auteurs sont chargés par Thymeleaf
+        // loadAuthors(); // Plus besoin de charger via API
     </script>
 </body>
 </html>

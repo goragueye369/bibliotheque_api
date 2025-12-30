@@ -6,6 +6,7 @@ import com.bibliotheque.repository.LivreRepository;
 import com.bibliotheque.repository.AuteurRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
@@ -16,9 +17,26 @@ public class LivreService {
     
     @Autowired
     private AuteurRepository auteurRepository;
+
+    // Pour StatsService
+    public List<Livre> findAll() {
+        return livreRepository.findAll();
+    }
     
     public List<Livre> getAllLivres() {
         return livreRepository.findAll();
+    }
+    
+    public Livre findById(Long id) {
+        return livreRepository.findById(id).orElse(null);
+    }
+    
+    @Transactional
+    public Livre save(Livre livre) {
+        System.out.println("SERVICE: Sauvegarde du livre " + livre.getTitre());
+        Livre saved = livreRepository.save(livre);
+        System.out.println("SERVICE: Livre sauvegardé avec ID: " + saved.getId());
+        return saved;
     }
     
     public Livre getLivreById(Long id) {
@@ -26,10 +44,12 @@ public class LivreService {
                 .orElseThrow(() -> new RuntimeException("Livre non trouvé"));
     }
     
+    @Transactional
     public Livre saveLivre(Livre livre) {
         return livreRepository.save(livre);
     }
     
+    @Transactional
     public Livre updateLivre(Long id, Livre livreDetails) {
         Livre livre = getLivreById(id);
         
@@ -48,6 +68,7 @@ public class LivreService {
         return livreRepository.save(livre);
     }
     
+    @Transactional
     public void deleteLivre(Long id) {
         livreRepository.deleteById(id);
     }
@@ -60,11 +81,11 @@ public class LivreService {
         return livreRepository.findByDisponibleTrue();
     }
     
+    @Transactional
     public Livre createLivre(Livre livre) {
         return saveLivre(livre);
     }
     
-    // NOUVELLES méthodes ajoutées
     public List<Livre> getLivresByGenre(String genre) {
         return livreRepository.findByGenreContainingIgnoreCase(genre);
     }
@@ -73,7 +94,7 @@ public class LivreService {
         return livreRepository.findByAuteurId(auteurId);
     }
     
-    // Méthode pour réserver un livre
+    @Transactional
     public Livre reserverLivre(Long id) {
         Livre livre = getLivreById(id);
         if (!livre.isDisponible()) {
@@ -83,10 +104,27 @@ public class LivreService {
         return livreRepository.save(livre);
     }
     
-    // Méthode pour retourner un livre
+    @Transactional
     public Livre retournerLivre(Long id) {
         Livre livre = getLivreById(id);
         livre.setDisponible(true);
         return livreRepository.save(livre);
+    }
+    
+    // Nouvelles méthodes pour la page d'accueil
+    public long countAll() {
+        return livreRepository.count();
+    }
+    
+    public long countByDisponible(boolean disponible) {
+        return livreRepository.countByDisponible(disponible);
+    }
+    
+    public List<Livre> findRecentBooks(int limit) {
+        return livreRepository.findTop10ByOrderByAnneePublicationDesc();
+    }
+    
+    public List<Livre> searchBooks(String query) {
+        return livreRepository.searchBooks(query);
     }
 }

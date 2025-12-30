@@ -2,6 +2,7 @@ package com.bibliotheque.repository;
 
 import com.bibliotheque.model.Auteur;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 
@@ -22,4 +23,8 @@ public interface AuteurRepository extends JpaRepository<Auteur, Long> {
     default List<Auteur> findByNomComplet(String nomComplet) {
         return findByNomContainingIgnoreCaseOrPrenomContainingIgnoreCase(nomComplet, nomComplet);
     }
+    
+    // Méthode de comptage optimisée
+    @Query("SELECT COUNT(a) FROM Auteur a")
+    long countTotalAuteurs();
 }
