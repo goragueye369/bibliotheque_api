@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Réservations - Bibliothèque</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient-1);
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.2rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .reservations-list {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .list-header {
+            background: var(--gradient-1);
+            color: white;
+            padding: 1.5rem 2rem;
+        }
+
+        .list-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+
+        .reservation-item {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .reservation-item:hover {
+            background: var(--light-color);
+        }
+
+        .reservation-item:last-child {
+            border-bottom: none;
+        }
+
+        .reservation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .livre-info {
+            flex: 1;
+        }
+
+        .livre-titre {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .livre-auteur {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .reservation-status {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-en-cours {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-en-attente {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .status-terminee {
+            background: rgba(107, 114, 128, 0.1);
+            color: #6b7280;
+        }
+
+        .status-annulee {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .reservation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-icon {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .detail-text {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .reservation-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-return {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-return:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .btn-view {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .empty-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-text {
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .alert {
+            border-radius: 15px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            border: none;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .back-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--secondary-color);
+            transform: translateX(-5px);
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .reservation-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .reservation-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .reservation-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Lien retour -->
+        <a href="/livres" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Retour aux livres
+        </a>
+
+        <!-- Header -->
+        <div class="page-header">
+            <h1 class="page-title">Mes Réservations</h1>
+            <p class="page-subtitle">Suivez vos emprunts et vos réservations en cours</p>
+            
+            <!-- Infos utilisateur -->
+            <div class="user-info" th:if="${utilisateur}">
+                <div class="user-avatar" th:text="${utilisateur.prenom != null ? #strings.substring(utilisateur.prenom, 0, 1).toUpperCase() : 'U'}">
+                    U
+                </div>
+                <div class="user-name" th:text="${utilisateur.prenom + ' ' + utilisateur.nom}">
+                    Nom utilisateur
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages d'alerte -->
+        <div th:if="${success}" class="alert alert-success">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${success}"></span>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-danger">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-book-reader"></i>
+                </div>
+                <div class="stat-number" th:text="${#lists.size(reservations)}">0</div>
+                <div class="stat-label">Total réservations</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-number" th:text="${#lists.size(reservations.?[statut.name() == 'EN_COURS'])}">0</div>
+                <div class="stat-label">En cours</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-number" th:text="${#lists.size(reservations.?[statut.name() == 'EN_ATTENTE'])}">0</div>
+                <div class="stat-label">En attente</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="stat-number" th:text="${#lists.size(reservations.?[statut.name() == 'TERMINEE'])}">0</div>
+                <div class="stat-label">Terminées</div>
+            </div>
+        </div>
+
+        <!-- Liste des réservations -->
+        <div class="reservations-list">
+            <div class="list-header">
+                <h2 class="list-title">Historique des réservations</h2>
+            </div>
+            
+            <!-- Réservations -->
+            <div th:if="${reservations != null and not #lists.isEmpty(reservations)}">
+                <div th:each="reservation : ${reservations}" class="reservation-item">
+                    <div class="reservation-header">
+                        <div class="livre-info">
+                            <div class="livre-titre" th:text="${reservation.livre.titre}">Titre du livre</div>
+                            <div class="livre-auteur" th:text="${reservation.livre.auteur != null ? reservation.livre.auteur.prenom + ' ' + reservation.livre.auteur.nom : 'Auteur inconnu'}">
+                                Auteur
+                            </div>
+                        </div>
+                        <div class="reservation-status" 
+                             th:classappend="${'status-' + #strings.toLowerCase(reservation.statut.name())}"
+                             th:text="${reservation.statut.label}">
+                            Statut
+                        </div>
+                    </div>
+                    
+                    <div class="reservation-details">
+                        <div class="detail-item">
+                            <i class="fas fa-calendar detail-icon"></i>
+                            <span class="detail-text">
+                                Réservé le <span th:text="${#dates.format(reservation.dateReservation, 'dd MMM yyyy')}">Date</span>
+                            </span>
+                        </div>
+                        
+                        <div th:if="${reservation.dateDebut != null}" class="detail-item">
+                            <i class="fas fa-play-circle detail-icon"></i>
+                            <span class="detail-text">
+                                Début <span th:text="${#dates.format(reservation.dateDebut, 'dd MMM yyyy')}">Date</span>
+                            </span>
+                        </div>
+                        
+                        <div th:if="${reservation.dateFin != null}" class="detail-item">
+                            <i class="fas fa-stop-circle detail-icon"></i>
+                            <span class="detail-text">
+                                Fin <span th:text="${#dates.format(reservation.dateFin, 'dd MMM yyyy')}">Date</span>
+                            </span>
+                        </div>
+                        
+                        <div th:if="${reservation.dateFin != null}" class="detail-item">
+                            <i class="fas fa-calendar-check detail-icon"></i>
+                            <span class="detail-text">
+                                Retour prévu <span th:text="${#dates.format(reservation.dateFin, 'dd MMM yyyy')}">Date</span>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="reservation-actions">
+                        <form th:if="${reservation.statut.name() == 'EN_COURS'}" 
+                              th:action="@{/reservations/retourner/{id}(id=${reservation.id})}" 
+                              method="post" style="display: inline;">
+                            <button type="submit" class="btn-action btn-return">
+                                <i class="fas fa-undo"></i>
+                                Retourner
+                            </button>
+                        </form>
+                        
+                        <form th:if="${reservation.statut.name() == 'EN_ATTENTE'}" 
+                              th:action="@{/reservations/annuler/{id}(id=${reservation.id})}" 
+                              method="post" style="display: inline;">
+                            <button type="submit" class="btn-action btn-cancel">
+                                <i class="fas fa-times"></i>
+                                Annuler
+                            </button>
+                        </form>
+                        
+                        <a th:href="@{/livres/{id}(id=${reservation.livre.id})}" class="btn-action btn-view">
+                            <i class="fas fa-eye"></i>
+                            Voir le livre
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- État vide -->
+            <div th:if="${reservations == null or #lists.isEmpty(reservations)}" class="empty-state">
+                <i class="fas fa-book-open empty-icon"></i>
+                <h3 class="empty-title">Aucune réservation</h3>
+                <p class="empty-text">Vous n'avez pas encore de réservation en cours.</p>
+                <a href="/livres" class="btn-primary">
+                    <i class="fas fa-search"></i>
+                    Explorer les livres
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -247,8 +247,21 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 4rem;
+            font-size: 3rem;
             color: white;
+            position: relative;
+        }
+
+        .book-rating {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
         }
 
         .book-info {
@@ -256,43 +269,77 @@
         }
 
         .book-title {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             font-weight: 600;
-            color: var(--dark-color);
             margin-bottom: 0.5rem;
+            color: var(--dark-color);
         }
 
         .book-author {
             color: #6b7280;
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-tags {
+            margin-bottom: 0.5rem;
+        }
+
+        .tag-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            margin: 2px;
+            background: var(--gradient-2);
+            color: white;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
         }
 
         .book-genre {
             display: inline-block;
-            padding: 0.25rem 0.75rem;
-            background: var(--light-color);
+            padding: 4px 12px;
+            background: rgba(102, 126, 234, 0.1);
             color: var(--primary-color);
             border-radius: 20px;
             font-size: 0.8rem;
-            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-status-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
         }
 
         .book-status {
             display: inline-block;
-            padding: 0.25rem 0.75rem;
+            padding: 4px 12px;
             border-radius: 20px;
             font-size: 0.8rem;
             font-weight: 500;
         }
 
-        .book-status.available {
-            background: var(--success-color);
-            color: white;
+        .available {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
         }
 
-        .book-status.unavailable {
-            background: var(--warning-color);
-            color: white;
+        .unavailable {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .file-attente {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #6b7280;
+            font-size: 0.8rem;
+        }
+
+        .file-attente i {
+            color: var(--accent-color);
         }
 
         /* Search Section */
@@ -440,6 +487,64 @@
                     </a>
                 </div>
             </div>
+            
+            <!-- Section Utilisateur (si connecté) -->
+            <div th:if="${isLoggedIn}" class="sidebar-section">
+                <div class="sidebar-section-title">Mon Espace</div>
+                <div class="sidebar-item">
+                    <a href="/reservations/mes-reservations" class="sidebar-link">
+                        <i class="fas fa-hand-holding"></i>
+                        <span>Mes Réservations</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/avis/mes-avis" class="sidebar-link">
+                        <i class="fas fa-star"></i>
+                        <span>Mes Avis</span>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Section Admin -->
+            <div th:if="${isAdmin}" class="sidebar-section">
+                <div class="sidebar-section-title">Administration</div>
+                <div class="sidebar-item">
+                    <a href="/admin" class="sidebar-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Tableau de bord</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/admin/avis" class="sidebar-link">
+                        <i class="fas fa-star"></i>
+                        <span>Gérer les avis</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/admin/reservations" class="sidebar-link">
+                        <i class="fas fa-hand-holding"></i>
+                        <span>Gérer les réservations</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/admin/utilisateurs" class="sidebar-link">
+                        <i class="fas fa-users"></i>
+                        <span>Gérer les utilisateurs</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/livres/add" class="sidebar-link">
+                        <i class="fas fa-plus"></i>
+                        <span>Ajouter un livre</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="/auteurs/add" class="sidebar-link">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Ajouter un auteur</span>
+                    </a>
+                </div>
+            </div>
         </nav>
         
         <div class="sidebar-footer">
@@ -527,34 +632,72 @@
                         <div class="card book-card">
                             <div class="book-cover">
                                 <i class="fas fa-book"></i>
+                                <!-- Affichage de la note moyenne -->
+                                <div class="book-rating" th:if="${livre.noteMoyenne > 0}">
+                                    <span class="stars" th:text="${#numbers.formatDecimal(livre.noteMoyenne, 1, 1)}">4.5</span>
+                                    <span class="stars-text">⭐</span>
+                                </div>
                             </div>
                             <div class="book-info">
                                 <h5 class="book-title" th:text="${livre.titre}">Titre du livre</h5>
                                 <p class="book-author" th:text="${livre.auteur != null ? livre.auteur.prenom + ' ' + livre.auteur.nom : 'Auteur inconnu'}">Auteur</p>
+                                
+                                <!-- Tags -->
+                                <div class="book-tags" th:if="${livre.tags != null and not #lists.isEmpty(livre.tags)}">
+                                    <span th:each="tag : ${livre.tags}" class="tag-badge" th:text="${tag.nom}">Fiction</span>
+                                </div>
+                                
                                 <span class="book-genre" th:text="${livre.genre}">Genre</span>
-                                <span class="book-status" 
-                                      th:classappend="${livre.disponible ? 'available' : 'unavailable'}"
-                                      th:text="${livre.disponible ? 'Disponible' : 'Indisponible'}">
-                                    Disponible
-                                </span>
+                                
+                                <!-- Statut avec file d'attente -->
+                                <div class="book-status-container">
+                                    <span class="book-status" 
+                                          th:classappend="${livre.disponible ? 'available' : 'unavailable'}"
+                                          th:text="${livre.disponible ? 'Disponible' : 'Indisponible'}">
+                                        Disponible
+                                    </span>
+                                    <span class="file-attente" th:if="${livre.nombreReservationsEnAttente > 0}">
+                                        <i class="fas fa-users"></i>
+                                        <span th:text="${livre.nombreReservationsEnAttente}">3</span> en attente
+                                    </span>
+                                </div>
+                                
+                                <!-- Actions -->
                                 <div class="mt-3">
                                     <a th:href="@{/livres/{id}(id=${livre.id})}" class="btn btn-outline-primary btn-sm me-2">
                                         <i class="fas fa-eye me-1"></i> Voir
                                     </a>
-                                    <a th:href="@{/livres/{id}/edit(id=${livre.id})}" class="btn btn-outline-secondary btn-sm me-2">
+                                    <a th:if="${isAdmin}" th:href="@{/livres/{id}/edit(id=${livre.id})}" class="btn btn-outline-secondary btn-sm me-2">
                                         <i class="fas fa-edit me-1"></i> Modifier
                                     </a>
-                                    <button th:if="${livre.disponible}" 
-                                            th:onclick="'reserveBook(' + ${livre.id} + ')'" 
-                                            class="btn btn-success btn-sm">
+                                    
+                                    <!-- Réservation/Retour - seulement pour les utilisateurs connectés -->
+                                    <button th:if="${isLoggedIn and livre.disponible}" 
+                                            th:onclick="'reserverLivre(' + ${livre.id} + ')'" 
+                                            class="btn btn-success btn-sm me-2">
                                         <i class="fas fa-hand-holding me-1"></i> Réserver
                                     </button>
-                                    <button th:unless="${livre.disponible}" 
+                                    <button th:if="${isLoggedIn and not livre.disponible}" 
                                             th:onclick="'returnBook(' + ${livre.id} + ')'" 
                                             class="btn btn-warning btn-sm me-2">
                                         <i class="fas fa-undo me-1"></i> Retourner
                                     </button>
-                                    <button th:onclick="'deleteBook(' + ${livre.id} + ')'" 
+                                    <span th:unless="${isLoggedIn}" class="text-muted small">
+                                        <i class="fas fa-hand-holding me-1"></i> 
+                                        <a href="/login" class="text-decoration-none">Connectez-vous pour réserver</a>
+                                    </span>
+                                    
+                                    <!-- Avis - seulement pour les utilisateurs connectés -->
+                                    <button th:if="${isLoggedIn}" th:onclick="'showAvisForm(' + ${livre.id} + ')'" 
+                                            class="btn btn-info btn-sm me-2">
+                                        <i class="fas fa-star me-1"></i> Avis
+                                    </button>
+                                    <span th:unless="${isLoggedIn}" class="text-muted small">
+                                        <i class="fas fa-star me-1"></i> 
+                                        <a href="/login" class="text-decoration-none">Connectez-vous pour donner un avis</a>
+                                    </span>
+                                    
+                                    <button th:if="${isAdmin}" th:onclick="'deleteBook(' + ${livre.id} + ')'" 
                                             class="btn btn-outline-danger btn-sm">
                                         <i class="fas fa-trash me-1"></i> Supprimer
                                     </button>
@@ -572,6 +715,9 @@
             </div>
         </section>
     </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
 
     
     <!-- Scripts -->
@@ -622,6 +768,71 @@
             if (!query.trim()) return;
             
             console.log('Recherche de livres:', query);
+        }
+        
+        // Réservation de livre
+        function reserverLivre(livreId) {
+            window.location.href = '/reservations/form/' + livreId;
+        }
+        
+        // Retourner un livre
+        function returnBook(livreId) {
+            // Trouver la réservation active pour ce livre
+            fetch(`/reservations/api/active/${livreId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.reservationId) {
+                        returnBookReservation(data.reservationId);
+                    } else {
+                        alert('Aucune réservation active trouvée');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Erreur lors du retour');
+                });
+        }
+        
+        function returnBookReservation(reservationId) {
+            fetch(`/reservations/retourner/${reservationId}`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if (response.ok) {
+                    window.location.href = '/mes-reservations?success=retour';
+                } else {
+                    alert('Erreur lors du retour');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                alert('Erreur lors du retour');
+            });
+        }
+        
+        // Afficher le formulaire d'avis
+        function showAvisForm(livreId) {
+            window.location.href = '/avis/form/' + livreId;
+        }
+        
+        // Supprimer un livre (admin)
+        function deleteBook(livreId) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce livre ?')) {
+                fetch(`/livres/delete/${livreId}`, {
+                    method: 'POST'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        alert('Erreur lors de la suppression');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Erreur lors de la suppression');
+                });
+            }
         }
         
         // Load books from API

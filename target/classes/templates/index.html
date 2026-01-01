@@ -201,6 +201,36 @@
             color: rgba(255, 255, 255, 0.5);
             font-size: 0.85rem;
         }
+        
+        /* Styles pour l'authentification */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1rem 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+        
+        .user-info i {
+            font-size: 20px;
+            color: var(--accent-color);
+        }
+        
+        .login-link:hover {
+            background: rgba(16, 185, 129, 0.2);
+            border-left-color: #10b981;
+        }
+        
+        .register-link:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-left-color: #3b82f6;
+        }
+        
+        .logout-link:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-left-color: #ef4444;
+        }
 
         /* Overlay */
         .sidebar-overlay {
@@ -654,8 +684,38 @@
                 </div>
             </div>
             
+            <!-- Section Authentification -->
             <div class="sidebar-section">
-                <div class="sidebar-section-title">Actions Rapides</div>
+                <div class="sidebar-section-title">Compte</div>
+                <div th:if="${isLoggedIn}" class="sidebar-item">
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <span th:text="${utilisateur.prenom + ' ' + utilisateur.nom}">Nom Utilisateur</span>
+                    </div>
+                </div>
+                <div th:if="${isLoggedIn}" class="sidebar-item">
+                    <a href="/logout" class="sidebar-link logout-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                </div>
+                <div th:unless="${isLoggedIn}" class="sidebar-item">
+                    <a href="/login" class="sidebar-link login-link">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Connexion</span>
+                    </a>
+                </div>
+                <div th:unless="${isLoggedIn}" class="sidebar-item">
+                    <a href="/register" class="sidebar-link register-link">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Inscription</span>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Section Admin -->
+            <div th:if="${isAdmin}" class="sidebar-section">
+                <div class="sidebar-section-title">Administration</div>
                 <div class="sidebar-item">
                     <a href="/livres/add" class="sidebar-link">
                         <i class="fas fa-plus"></i>
@@ -826,6 +886,9 @@
             </div>
         </section>
     </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
 
     
     <!-- Scripts -->

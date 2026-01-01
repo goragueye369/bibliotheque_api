@@ -2,6 +2,7 @@ package com.bibliotheque.controller;
 
 import com.bibliotheque.service.LivreService;
 import com.bibliotheque.service.AuteurService;
+import com.bibliotheque.service.AuthorizationService;
 import com.bibliotheque.model.Livre;
 import com.bibliotheque.model.Auteur;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +12,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import javax.servlet.http.HttpSession;
 import java.util.List;
 
 @Controller
@@ -23,31 +26,62 @@ public class HomeController {
     @Autowired
     private AuteurService auteurService;
     
+    @Autowired
+    private AuthorizationService authorizationService;
+    
     @GetMapping("/")
-    public String home(Model model) {
+    public String home(Model model, HttpSession session) {
+        // Permettre l'accès à l'accueil sans connexion
+        boolean isLoggedIn = session.getAttribute("isLoggedIn") != null && (Boolean) session.getAttribute("isLoggedIn");
+        
         model.addAttribute("totalLivres", livreService.countAll());
         model.addAttribute("totalAuteurs", auteurService.countAll());
         model.addAttribute("livresDisponibles", livreService.countByDisponible(true));
+        model.addAttribute("isLoggedIn", isLoggedIn);
+        
+        if (isLoggedIn) {
+            model.addAttribute("utilisateur", session.getAttribute("utilisateur"));
+            model.addAttribute("isAdmin", authorizationService.isAdmin(session));
+        }
+        
         return "index";
     }
     
     @GetMapping("/livres")
-    public String livres(Model model) {
+    public String livres(Model model, HttpSession session) {
+        if (session.getAttribute("isLoggedIn") == null) {
+            return "redirect:/login";
+        }
         List<Livre> livres = livreService.getAllLivres();
+        boolean isLoggedIn = session.getAttribute("isLoggedIn") != null && (Boolean) session.getAttribute("isLoggedIn");
+        
         model.addAttribute("totalLivres", livreService.countAll());
         model.addAttribute("livres", livres);
+        model.addAttribute("isLoggedIn", isLoggedIn);
+        model.addAttribute("isAdmin", authorizationService.isAdmin(session));
+        
+        if (isLoggedIn) {
+            model.addAttribute("utilisateur", session.getAttribute("utilisateur"));
+        }
+        
         return "livres";
     }
     
     @GetMapping("/livres/add")
-    public String addLivreForm(Model model) {
+    public String addLivreForm(Model model, HttpSession session) {
+        if (!authorizationService.canAddBooks(session)) {
+            return "redirect:/livres?error=permission_denied";
+        }
         model.addAttribute("livre", new Livre());
         model.addAttribute("auteurs", auteurService.getAllAuteurs());
         return "livre-add";
     }
     
     @PostMapping("/livres/add")
-    public String addLivre(Livre livre, @RequestParam("auteurId") Long auteurId) {
+    public String addLivre(Livre livre, @RequestParam("auteurId") Long auteurId, HttpSession session) {
+        if (!authorizationService.canAddBooks(session)) {
+            return "redirect:/livres?error=permission_denied";
+        }
         Auteur auteur = auteurService.findById(auteurId);
         livre.setAuteur(auteur);
         livreService.save(livre);
@@ -55,21 +89,31 @@ public class HomeController {
     }
     
     @GetMapping("/auteurs")
-    public String auteurs(Model model) {
+    public String auteurs(Model model, HttpSession session) {
+        if (session.getAttribute("isLoggedIn") == null) {
+            return "redirect:/login";
+        }
         List<Auteur> auteurs = auteurService.getAllAuteurs();
         model.addAttribute("totalAuteurs", auteurService.countAll());
         model.addAttribute("auteurs", auteurs);
+        model.addAttribute("isAdmin", authorizationService.isAdmin(session));
         return "auteurs";
     }
     
     @GetMapping("/auteurs/add")
-    public String addAuteurForm(Model model) {
+    public String addAuteurForm(Model model, HttpSession session) {
+        if (!authorizationService.canAddAuthors(session)) {
+            return "redirect:/auteurs?error=permission_denied";
+        }
         model.addAttribute("auteur", new Auteur());
         return "auteur-add";
     }
     
     @PostMapping("/auteurs/add")
-    public String addAuteur(Auteur auteur) {
+    public String addAuteur(Auteur auteur, HttpSession session) {
+        if (!authorizationService.canAddAuthors(session)) {
+            return "redirect:/auteurs?error=permission_denied";
+        }
         auteurService.save(auteur);
         return "redirect:/auteurs";
     }

@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Réservations - Administration</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .admin-header {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient-1);
+        }
+
+        .admin-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-subtitle {
+            color: #6b7280;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn-primary {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .nav-btn-secondary {
+            background: white;
+            color: var(--dark-color);
+            border: 2px solid var(--border-color);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.2rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .reservations-list {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .list-header {
+            background: var(--gradient-1);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-tab:hover,
+        .filter-tab.active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .reservation-item {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .reservation-item:hover {
+            background: var(--light-color);
+        }
+
+        .reservation-item:last-child {
+            border-bottom: none;
+        }
+
+        .reservation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+
+        .livre-info {
+            flex: 1;
+        }
+
+        .livre-titre {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .livre-auteur {
+            color: #6b7280;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .reservation-status {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-en-cours {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-en-attente {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .status-terminee {
+            background: rgba(107, 114, 128, 0.1);
+            color: #6b7280;
+        }
+
+        .status-annulee {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .status-retard {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .reservation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-icon {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .detail-text {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .reservation-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .reservation-user {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            background: var(--gradient-1);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .file-attente-info {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .file-attente-title {
+            font-weight: 600;
+            color: var(--warning-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .position-info {
+            font-size: 0.9rem;
+            color: var(--dark-color);
+        }
+
+        .reservation-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .btn-complete {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .btn-notify {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-notify:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+        }
+
+        .btn-view {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .empty-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-text {
+            margin-bottom: 1.5rem;
+        }
+
+        .alert {
+            border-radius: 15px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            border: none;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .back-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--secondary-color);
+            transform: translateX(-5px);
+        }
+
+        @media (max-width: 768px) {
+            .admin-title {
+                font-size: 2rem;
+            }
+            
+            .admin-nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .reservation-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .reservation-meta {
+                flex-direction: column;
+                align-items: start;
+                gap: 0.5rem;
+            }
+            
+            .reservation-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Lien retour -->
+        <a href="/admin" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Retour au tableau de bord
+        </a>
+
+        <!-- Header admin -->
+        <div class="admin-header">
+            <h1 class="admin-title">Gestion des Réservations</h1>
+            <p class="admin-subtitle">Supervisez toutes les réservations et la file d'attente</p>
+            
+            <!-- Navigation admin -->
+            <div class="admin-nav">
+                <a href="/admin/avis" class="nav-btn nav-btn-secondary">
+                    <i class="fas fa-star"></i>
+                    Avis
+                </a>
+                <a href="/admin/reservations" class="nav-btn nav-btn-primary">
+                    <i class="fas fa-hand-holding"></i>
+                    Réservations
+                </a>
+                <a href="/admin/utilisateurs" class="nav-btn nav-btn-secondary">
+                    <i class="fas fa-users"></i>
+                    Utilisateurs
+                </a>
+                <a href="/livres" class="nav-btn nav-btn-secondary">
+                    <i class="fas fa-book"></i>
+                    Livres
+                </a>
+            </div>
+        </div>
+
+        <!-- Messages d'alerte -->
+        <div th:if="${success}" class="alert alert-success">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${success}"></span>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-danger">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-hand-holding"></i>
+                </div>
+                <div class="stat-number" th:text="${#lists.size(toutesReservations)}">0</div>
+                <div class="stat-label">Total réservations</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-play-circle"></i>
+                </div>
+                <div class="stat-number" th:text="${#lists.size(reservationsEnCours)}">0</div>
+                <div class="stat-label">En cours</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-number" th:text="${#lists.size(reservationsEnAttente)}">0</div>
+                <div class="stat-label">En attente</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="stat-number" th:text="${#lists.size(reservationsTerminees)}">0</div>
+                <div class="stat-label">Terminées</div>
+            </div>
+        </div>
+
+        <!-- Liste des réservations -->
+        <div class="reservations-list">
+            <div class="list-header">
+                <h2 class="list-title">Liste des réservations</h2>
+                <div class="filter-tabs">
+                    <a href="/admin/reservations" class="filter-tab active">Toutes</a>
+                    <a href="/admin/reservations?filter=en-cours" class="filter-tab">En cours</a>
+                    <a href="/admin/reservations?filter=en-attente" class="filter-tab">En attente</a>
+                    <a href="/admin/reservations?filter=terminees" class="filter-tab">Terminées</a>
+                </div>
+            </div>
+            
+            <!-- Réservations -->
+            <div th:if="${toutesReservations != null and not #lists.isEmpty(toutesReservations)}">
+                <div th:each="reservation : ${toutesReservations}" class="reservation-item">
+                    <div class="reservation-header">
+                        <div class="livre-info">
+                            <div class="livre-titre" th:text="${reservation.livre.titre}">Titre du livre</div>
+                            <div class="livre-auteur" th:text="${reservation.livre.auteur != null ? reservation.livre.auteur.prenom + ' ' + reservation.livre.auteur.nom : 'Auteur inconnu'}">
+                                Auteur
+                            </div>
+                        </div>
+                        <div class="reservation-status" 
+                             th:classappend="${'status-' + #strings.toLowerCase(reservation.statut.name())}"
+                             th:text="${reservation.statut.label}">
+                            Statut
+                        </div>
+                    </div>
+                    
+                    <div class="reservation-details">
+                        <div class="detail-item">
+                            <i class="fas fa-calendar detail-icon"></i>
+                            <span class="detail-text">
+                                Réservé le <span th:text="${#dates.format(reservation.dateReservation, 'dd MMM yyyy')}">Date</span>
+                            </span>
+                        </div>
+                        
+                        <div th:if="${reservation.dateDebut != null}" class="detail-item">
+                            <i class="fas fa-play-circle detail-icon"></i>
+                            <span class="detail-text">
+                                Début <span th:text="${#dates.format(reservation.dateDebut, 'dd MMM yyyy')}">Date</span>
+                            </span>
+                        </div>
+                        
+                        <div th:if="${reservation.dateFin != null}" class="detail-item">
+                            <i class="fas fa-stop-circle detail-icon"></i>
+                            <span class="detail-text">
+                                Fin <span th:text="${#dates.format(reservation.dateFin, 'dd MMM yyyy')}">Date</span>
+                            </span>
+                        </div>
+                        
+                        <div th:if="${reservation.dateFin != null}" class="detail-item">
+                            <i class="fas fa-calendar-check detail-icon"></i>
+                            <span class="detail-text">
+                                Retour prévu <span th:text="${#dates.format(reservation.dateFin, 'dd MMM yyyy')}">Date</span>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- File d'attente info -->
+                    <div th:if="${reservation.statut.name() == 'EN_ATTENTE'}" class="file-attente-info">
+                        <div class="file-attente-title">
+                            <i class="fas fa-users"></i>
+                            Position dans la file d'attente
+                        </div>
+                        <div class="position-info">
+                            Position <span th:text="${reservation.getPositionFileAttente() != null ? reservation.getPositionFileAttente() : '?'}">?</span>
+                        </div>
+                    </div>
+                    
+                    <div class="reservation-meta">
+                        <div class="reservation-user">
+                            <div class="user-avatar" th:text="${reservation.utilisateur.prenom != null ? #strings.substring(reservation.utilisateur.prenom, 0, 1).toUpperCase() : 'U'}">
+                                U
+                            </div>
+                            <span th:text="${reservation.utilisateur.prenom + ' ' + reservation.utilisateur.nom}">Nom utilisateur</span>
+                        </div>
+                        <div class="reservation-date">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${#dates.format(reservation.dateReservation, 'dd MMM yyyy HH:mm')}">Date</span>
+                        </div>
+                    </div>
+                    
+                    <div class="reservation-actions">
+                        <form th:if="${reservation.statut.name() == 'EN_COURS'}" 
+                              th:action="@{/reservations/terminer/{id}(id=${reservation.id})}" 
+                              method="post" style="display: inline;">
+                            <button type="submit" class="btn-action btn-complete">
+                                <i class="fas fa-check"></i>
+                                Marquer terminé
+                            </button>
+                        </form>
+                        
+                        <form th:if="${reservation.statut.name() == 'EN_ATTENTE'}" 
+                              th:action="@{/reservations/annuler/{id}(id=${reservation.id})}" 
+                              method="post" style="display: inline;">
+                            <button type="submit" class="btn-action btn-cancel">
+                                <i class="fas fa-times"></i>
+                                Annuler
+                            </button>
+                        </form>
+                        
+                        <form th:if="${reservation.statut.name() == 'EN_ATTENTE'}" 
+                              th:action="@{/reservations/notifier/{id}(id=${reservation.id})}" 
+                              method="post" style="display: inline;">
+                            <button type="submit" class="btn-action btn-notify">
+                                <i class="fas fa-bell"></i>
+                                Notifier
+                            </button>
+                        </form>
+                        
+                        <a th:href="@{/livres/{id}(id=${reservation.livre.id})}" class="btn-action btn-view">
+                            <i class="fas fa-book"></i>
+                            Voir le livre
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- État vide -->
+            <div th:if="${toutesReservations == null or #lists.isEmpty(toutesReservations)}" class="empty-state">
+                <i class="fas fa-hand-holding empty-icon"></i>
+                <h3 class="empty-title">Aucune réservation</h3>
+                <p class="empty-text">Aucune réservation n'a été trouvée pour le moment.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
